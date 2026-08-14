@@ -6,7 +6,7 @@
 
 ```
 RemoveWatermark/
-├── backend/          # Spring Boot 后端 (Java 17)
+├── backend/          # Spring Boot 后端 (Java 11)
 ├── frontend/         # Vue 3 + Vite 前端
 └── demojava.txt      # 原始解析逻辑参考
 ```
@@ -15,14 +15,14 @@ RemoveWatermark/
 
 | 层级 | 技术 |
 |------|------|
-| 后端 | Spring Boot 3.2、Jsoup、Fastjson2 |
+| 后端 | Spring Boot 2.7、Jsoup、Fastjson2 |
 | 前端 | Vue 3、TypeScript、Vite 5 |
 
 ## 快速启动
 
 ### 环境要求
 
-- JDK 17+
+- JDK 11+
 - Maven 3.8+
 - Node.js 18+
 

@@ -2,6 +2,7 @@ package com.removewatermark.controller;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.StringUtils;
@@ -76,7 +77,7 @@ public class ImageProxyController {
             }
         } catch (Exception e) {
             log.error("图片代理失败: {}", url, e);
-            return ResponseEntity.internalServerError().build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         } finally {
             if (connection != null) {
                 connection.disconnect();
