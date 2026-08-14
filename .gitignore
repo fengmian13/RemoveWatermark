@@ -1,0 +1,21 @@
+node_modules/
+dist/
+*.local
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Java
+backend/target/
+*.class
+*.jar
+*.war
+
+# Logs
+*.log
