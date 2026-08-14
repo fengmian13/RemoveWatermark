@@ -23,7 +23,7 @@ async function handleParse() {
       error.value = resp.message || '解析失败'
     }
   } catch {
-    error.value = '网络请求失败，请确认后端服务已启动'
+    error.value = '网络请求失败，请确认前端开发服务已启动'
   } finally {
     loading.value = false
   }
@@ -72,7 +72,7 @@ function extFromContentType(contentType: string) {
   return null
 }
 
-/** 界面预览用压缩图，减轻流量；下载走原图 */
+/** 界面预览可走压缩图；下载尽量用无处理地址（小红书 ci 原图） */
 function toPreviewImageUrl(url: string) {
   if (!url.includes('ci.xiaohongshu.com/')) return url
   const base = url.split('?')[0]
@@ -80,8 +80,13 @@ function toPreviewImageUrl(url: string) {
 }
 
 function toOriginalImageUrl(url: string) {
-  if (!url.includes('ci.xiaohongshu.com/')) return url
-  return url.split('?')[0]
+  // 小红书：去掉 imageView2 得到原图
+  if (url.includes('ci.xiaohongshu.com/')) {
+    return url.split('?')[0]
+  }
+  // 抖音：公开接口无水印图多为 tplv-dy-aweme-images:q75（分辨率已是源尺寸，但有质量压缩）
+  // download_url_list 虽常标 原分辨率，但带 tplv-dy-water 水印，故下载仍用 url_list 无水印链
+  return url
 }
 
 function needsMediaProxy(url: string) {
@@ -158,7 +163,7 @@ function proxyVideoUrl(url: string) {
         <div v-for="(img, idx) in result.imageList" :key="idx" class="gallery-item">
           <img :src="proxyImageUrl(toPreviewImageUrl(img))" :alt="`图片 ${idx + 1}`" loading="lazy" />
           <button class="download-btn small" @click="downloadImage(img, idx)">
-            下载原图
+            下载无水印
           </button>
         </div>
       </div>

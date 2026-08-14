@@ -1,15 +1,13 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { apiPlugin } from './server/apiPlugin'
 
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), apiPlugin()],
   server: {
     port: 5174,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:8080',
-        changeOrigin: true,
-      },
-    },
+  },
+  preview: {
+    port: 5174,
   },
 })

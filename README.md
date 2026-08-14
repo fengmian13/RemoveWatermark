@@ -1,41 +1,33 @@
-# RemoveWatermark — 短视频去水印解析工具
+# RemoveWatermark — 短视频去水印解析工具（纯前端分支）
 
-前后端分离项目，支持解析抖音、小红书、快手等平台的视频和图集，获取无水印资源链接。
+本分支去掉 Spring Boot，只保留 Vue 3 前端。解析与媒体代理跑在 **Vite 内置 Node 中间件** 上（`dev` / `preview`），无需单独启动 Java 后端。
+
+> 说明：浏览器无法直接请求抖音/小红书等页面（CORS、短链跳转、Referer 限制），因此解析逻辑虽写在前端仓库里，仍由 Vite 的 Node 进程代发请求。纯静态托管（如仅上传 `dist` 到 CDN）无法完成解析。
 
 ## 项目结构
 
 ```
 RemoveWatermark/
-├── backend/          # Spring Boot 后端 (Java 17)
-├── frontend/         # Vue 3 + Vite 前端
-└── demojava.txt      # 原始解析逻辑参考
+├── frontend/               # 唯一需要运行的部分
+│   ├── src/                # Vue 页面
+│   └── server/             # 解析 + 代理（Vite 插件中间件）
+└── backend/                # 旧 Java 实现（本分支可不启）
 ```
 
 ## 技术栈
 
-| 层级 | 技术 |
+| 部分 | 技术 |
 |------|------|
-| 后端 | Spring Boot 3.2、Jsoup、Fastjson2 |
-| 前端 | Vue 3、TypeScript、Vite 5 |
+| 界面 | Vue 3、TypeScript、Vite 5 |
+| 解析/代理 | Vite Plugin Middleware（Node fetch） |
 
 ## 快速启动
 
 ### 环境要求
 
-- JDK 17+
-- Maven 3.8+
 - Node.js 18+
 
-### 启动后端
-
-```bash
-cd backend
-mvn spring-boot:run
-```
-
-后端默认运行在 `http://localhost:8080`
-
-### 启动前端
+### 启动
 
 ```bash
 cd frontend
@@ -43,42 +35,23 @@ npm install
 npm run dev
 ```
 
-前端默认运行在 `http://localhost:5173`，已配置代理转发 `/api` 到后端。
+打开 `http://localhost:5174` 即可。
 
-## API 接口
+生产预览（静态资源 + 同一套 API）：
 
-### POST /api/parse
-
-解析分享链接或分享文本。
-
-**请求体：**
-
-```json
-{
-  "text": "7.43 复制打开抖音 https://v.douyin.com/xxxxx/"
-}
+```bash
+npm run build
+npm run preview
 ```
 
-**成功响应：**
+## API（由 Vite 中间件提供）
 
-```json
-{
-  "code": 200,
-  "message": "success",
-  "data": {
-    "title": "视频标题",
-    "nickName": "作者昵称",
-    "type": 1,
-    "videoUrl": "https://..."
-  }
-}
-```
+与原先后端接口兼容：
 
-`type` 字段：`1` = 视频，`2` = 图集（此时返回 `imageList` 数组）。
-
-### GET /api/health
-
-健康检查接口。
+- `POST /api/parse` — 解析分享链接
+- `GET /api/proxy/image?url=...` — 图片代理
+- `GET /api/proxy/video?url=...` — 视频代理
+- `GET /api/health` — 健康检查
 
 ## 支持平台
 
